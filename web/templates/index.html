@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Company Scraper</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Company Scraper</h1>
+      <p class="subtitle">Find company information efficiently</p>
+    </header>
+    
+    <div class="search-section">
+      <form method="POST" class="search-form">
+        <div class="input-group">
+          <input type="text" name="keyword" placeholder="Enter company keyword..." value="{{ keyword }}" class="search-input">
+          <button type="submit" class="search-btn">Search</button>
+        </div>
+      </form>
+    </div>
+
+    {% if keyword %}
+      {% if results %}
+        <div class="results-section">
+          <div class="results-header">
+            <h2>Results for "{{ keyword }}"</h2>
+            <span class="results-count">{{ results|length }} companies found</span>
+          </div>
+          
+          <div class="table-wrapper">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Company Name</th>
+                  <th>Address</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in results %}
+                  <tr>
+                    <td class="company-name">{{ r.name or r['name'] }}</td>
+                    <td class="company-address">{{ r.address or r['address'] }}</td>
+                    <td class="company-source">{{ r.source or r['source'] }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% else %}
+        <div class="no-results">
+          <h3>No results found</h3>
+          <p>Sorry, no companies were found for the keyword "<strong>{{ keyword }}</strong>"</p>
+          <div class="suggestions">
+            <h4>Suggestions:</h4>
+            <ul>
+              <li>Check your spelling</li>
+              <li>Try more general keywords</li>
+              <li>Use synonyms or alternative terms</li>
+            </ul>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: #f8fafc;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: white;
+      padding: 3rem 2rem 2rem 2rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .header h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+
+    .search-section {
+      padding: 2rem;
+      background: white;
+    }
+
+    .search-form {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 0.875rem 1rem;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+      background: white;
+    }
+
+    .search-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .search-input:focus {
+      outline: none;
+    }
+
+    .input-group:focus-within {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .search-btn {
+      padding: 0.875rem 1.5rem;
+      background: #1e293b;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+
+    .search-btn:hover {
+      background: #334155;
+    }
+
+    .results-section {
+      padding: 2rem;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .results-header h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .results-count {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    .results-table th {
+      background: #f8fafc;
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: #475569;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .results-table td {
+      padding: 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+
+    .results-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .results-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .company-name {
+      font-weight: 500;
+      color: #1e293b;
+    }
+
+    .company-address {
+      color: #64748b;
+    }
+
+    .company-source {
+      color: #475569;
+      font-size: 0.875rem;
+    }
+
+    .no-results {
+      padding: 4rem 2rem;
+      text-align: center;
+      color: #64748b;
+    }
+
+    .no-results h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 1rem;
+    }
+
+    .no-results p {
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      color: #6b7280;
+    }
+
+    .suggestions {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: left;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .suggestions h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 1rem;
+    }
+
+    .suggestions ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .suggestions li {
+      padding: 0.25rem 0;
+      color: #6b7280;
+      position: relative;
+      padding-left: 1rem;
+    }
+
+    .suggestions li:before {
+      content: "•";
+      color: #9ca3af;
+      position: absolute;
+      left: 0;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 2rem 1rem 1.5rem 1rem;
+      }
+      
+      .header h1 {
+        font-size: 1.875rem;
+      }
+      
+      .search-section {
+        padding: 1.5rem 1rem;
+      }
+      
+      .input-group {
+        flex-direction: column;
+      }
+      
+      .search-input {
+        border-radius: 8px 8px 0 0;
+      }
+      
+      .search-btn {
+        border-radius: 0 0 8px 8px;
+        padding: 1rem;
+      }
+      
+      .results-section {
+        padding: 1.5rem 1rem;
+      }
+      
+      .results-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      
+      .no-results {
+        padding: 3rem 1rem;
+      }
+      
+      .suggestions {
+        margin: 0 1rem;
+      }
+    }
+  </style>
+</body>
+</html>
